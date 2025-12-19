@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Weight Loss Planner – Advanced</title>
+        <style>
+                :root {
+                        --bg-dark: #0f172a;
+                        --bg-card: #1e293b;
+                        --text-primary: #f8fafc;
+                        --text-secondary: #94a3b8;
+                        --primary: #2dd4bf;
+                        --secondary: #fb7185;
+                        --accent: #38bdf8;
+                        --border: #334155;
+                        --success: #22c55e;
+                        --warning: #f59e0b;
+                        --danger: #ef4444;
+                }
+
+                .light-mode {
+                        --bg-dark: #f3f4f6;
+                        --bg-card: #ffffff;
+                        --text-primary: #111827;
+                        --text-secondary: #4b5563;
+                        --primary: #0ea5e9;
+                        --secondary: #ef4444;
+                        --accent: #6366f1;
+                        --border: #d1d5db;
+                }
+
+                body {
+                        margin: 0;
+                        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                        background: var(--bg-dark);
+                        color: var(--text-primary);
+                        min-height: 100vh;
+                        transition: background .3s, color .3s;
+                }
+
+                .app-container {
+                        max-width: 1200px;
+                        margin: auto;
+                        padding: 2rem;
+                }
+
+                button {
+                        cursor: pointer;
+                        border: none;
+                        background: var(--primary);
+                        color: var(--bg-dark);
+                        padding: .75rem 1.5rem;
+                        border-radius: .5rem;
+                        font-weight: 600;
+                        transition: opacity .2s, background .3s;
+                }
+
+                button:hover {
+                        opacity: .9;
+                }
+
+                button.outline {
+                        background: transparent;
+                        border: 1px solid var(--primary);
+                        color: var(--text-primary);
+                }
+
+                button.text-only {
+                        background: transparent;
+                        color: var(--accent);
+                        padding: 0;
+                        font-size: .9rem;
+                }
+
+                button.active {
+                        background: var(--primary);
+                        color: var(--bg-dark);
+                }
+
+                .card {
+                        background: var(--bg-card);
+                        border: 1px solid var(--border);
+                        border-radius: 1rem;
+                        padding: 1.5rem;
+                        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .1);
+                        backdrop-filter: blur(8px);
+                        transition: transform .2s;
+                }
+
+                .card:hover {
+                        transform: translateY(-2px);
+                }
+
+                .nav-bar {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 2rem;
+                        flex-wrap: wrap;
+                        gap: 1rem;
+                }
+
+                .nav-buttons {
+                        display: flex;
+                        gap: 1rem;
+                }
+
+                .grid {
+                        display: grid;
+                        gap: 1.5rem;
+                }
+
+                .grid-2 {
+                        grid-template-columns: 1fr 1fr;
+                }
+
+                .grid-auto {
+                        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                }
+
+                .form-group {
+                        margin-bottom: 1rem;
+                }
+
+                label {
+                        display: block;
+                        margin-bottom: .5rem;
+                        color: var(--text-secondary);
+                }
+
+                input,
+                select {
+                        width: 100%;
+                        padding: .75rem;
+                        border-radius: .5rem;
+                        background: var(--bg-dark);
+                        border: 1px solid var(--border);
+                        color: var(--text-primary);
+                        box-sizing: border-box;
+                }
+
+                input[type=range] {
+                        -webkit-appearance: none;
+                        width: 100%;
+                        height: 8px;
+                        border-radius: 5px;
+                        background: var(--border);
+                        outline: none;
+                }
+
+                input[type=range]::-webkit-slider-thumb {
+                        -webkit-appearance: none;
+                        appearance: none;
+                        width: 25px;
+                        height: 25px;
+                        border-radius: 50%;
+                        background: var(--primary);
+                        cursor: pointer;
+                }
+
+                .ingredient-pill {
+                        font-size: .85rem;
+                        background: var(--bg-dark);
+                        padding: .2rem .6rem;
+                        border-radius: 1rem;
+                        border: 1px solid var(--border);
+                        margin-right: .3rem;
+                        margin-bottom: .3rem;
+                        display: inline-block;
+                }
+
+                .tag {
+                        background: rgba(45, 212, 191, .1);
+                        color: var(--primary);
+                        padding: .25rem .5rem;
+                        border-radius: 4px;
+                        font-size: .8rem;
+                        display: inline-block;
+                        margin-right: .5rem;
+                }
+        </style>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+        <div id="root" class="app-container"></div>
+        <script>
+                // ---------- DATA ----------
+                const recipes = [
+                        { id: 'b1', name: 'Oatmeal with Mango', type: 'breakfast', calories: 400, protein: 15, carbs: 70, fat: 6, ingredients: [{ name: 'Oats (Raw)', amount: 60, unit: 'g' }, { name: 'Mango', amount: 80, unit: 'g' }, { name: 'Protein Powder', amount: 15, unit: 'g' }], cost: 1.5 },
+                        { id: 'b2', name: 'Egg & Spinach Scramble', type: 'breakfast', calories: 350, protein: 24, carbs: 5, fat: 25, ingredients: [{ name: 'Eggs', amount: 3, unit: 'large' }, { name: 'Spinach', amount: 100, unit: 'g' }], cost: 1.25 },
+                        { id: 'b3', name: 'Yogurt & Banana Bowl', type: 'breakfast', calories: 320, protein: 20, carbs: 45, fat: 5, ingredients: [{ name: 'Yogurt', amount: 250, unit: 'g' }, { name: 'Banana', amount: 1, unit: 'medium' }], cost: 1.5 },
+                        { id: 'l1', name: 'Chicken & Rice', type: 'lunch', calories: 500, protein: 45, carbs: 60, fat: 8, ingredients: [{ name: 'Chicken Breast (Raw)', amount: 180, unit: 'g' }, { name: 'Rice (Cooked)', amount: 200, unit: 'g' }, { name: 'Broccoli', amount: 100, unit: 'g' }], cost: 2.5 },
+                        { id: 'l2', name: 'Tuna Veggie Salad', type: 'lunch', calories: 400, protein: 40, carbs: 15, fat: 18, ingredients: [{ name: 'Tuna (Canned)', amount: 150, unit: 'g' }, { name: 'Mixed Veggies', amount: 200, unit: 'g' }, { name: 'Mayo/Oil', amount: 10, unit: 'g' }], cost: 2.0 },
+                        { id: 'd1', name: 'Chicken & Green Beans', type: 'dinner', calories: 500, protein: 40, carbs: 40, fat: 15, ingredients: [{ name: 'Chicken Breast (Raw)', amount: 160, unit: 'g' }, { name: 'Green Beans', amount: 150, unit: 'g' }, { name: 'Rice (Cooked)', amount: 120, unit: 'g' }], cost: 2.5 },
+                        { id: 's1', name: 'Protein Shake', type: 'snack', calories: 120, protein: 25, carbs: 2, fat: 1, ingredients: [{ name: 'Protein Powder', amount: 30, unit: 'g' }], cost: 1.0 }
+                ];
+
+                // ---------- LOGIC ----------
+                const logic = {
+                        calculateBMR: (w, h, a, g) => g === 'male' ? 10 * w + 6.25 * h - 5 * a + 5 : 10 * w + 6.25 * h - 5 * a - 161,
+                        calculateTDEE: (bmr, act) => Math.round(bmr * ({ sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 }[act] || 1.2)),
+                        calculateMinMonths: (tdee, cW, tW) => { if (cW <= tW) return 1; const maxDeficit = Math.max(0, tdee - 1200); if (maxDeficit < 100) return 12; const lossKg = cW - tW; const lossCals = lossKg * 7700; return Math.max(1, Math.ceil((lossCals / maxDeficit) / 30)); },
+                        getCalorieEstimate: (tdee, cW, tW, m) => { if (cW <= tW) return { calories: tdee, warning: 'Goal Reached' }; const lossKg = cW - tW; const deficit = lossKg * 7700; const dailyDeficit = Math.round(deficit / (m * 30)); const cal = tdee - dailyDeficit; return cal < 1200 ? { calories: 1200, warning: 'Min Safe Limit (1200)' } : { calories: cal, warning: null }; },
+                        generateAndScalePlan: (targetCals) => {
+                                const types = { breakfast: [], lunch: [], dinner: [], snack: [] };
+                                recipes.forEach(r => types[r.type].push(r));
+                                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                                const base = days.map((d, i) => ({ day: d, meals: { breakfast: { ...types.breakfast[i % types.breakfast.length] || recipes[0] }, lunch: { ...types.lunch[i % types.lunch.length] || recipes[3] }, dinner: { ...types.dinner[i % types.dinner.length] || recipes[5] }, snack: { ...types.snack[i % types.snack.length] || recipes[6] } }));
+                                const avgBase = base.reduce((s, d) => s + Object.values(d.meals).reduce((a, m) => a + m.calories, 0), 0) / 7;
+                                const scale = targetCals / avgBase;
+                                const stats = { calories: 0, protein: 0, carbs: 0, fats: 0 };
+                                const plan = base.map(d => { const meals = {}; Object.entries(d.meals).forEach(([k, m]) => { const ing = m.ingredients.map(i => ({ ...i, amount: Math.round(i.amount * scale) })); meals[k] = { ...m, calories: Math.round(m.calories * scale), protein: Math.round(m.protein * scale), carbs: Math.round(m.carbs * scale), fat: Math.round(m.fat * scale), ingredients: ing }; stats.calories += meals[k].calories; stats.protein += meals[k].protein; stats.carbs += meals[k].carbs; stats.fats += meals[k].fat; }); return { day: d.day, meals }; });
+                                return { plan, stats: { calories: Math.round(stats.calories / 7), protein: Math.round(stats.protein / 7), carbs: Math.round(stats.carbs / 7), fats: Math.round(stats.fats / 7) } };
+                        },
+                        generateGrocery: (plan) => {
+                                const synonyms = { 'eggs (boiled)': 'Eggs', 'boiled eggs': 'Eggs', 'egg': 'Eggs', 'eggs': 'Eggs', 'chicken breast (raw)': 'Chicken Breast', 'chicken': 'Chicken Breast', 'rice (cooked)': 'Rice', 'rice': 'Rice', 'oats (raw)': 'Oats', 'oats (flower)': 'Oats', 'banana': 'Banana', 'mango': 'Mango', 'spinach': 'Spinach', 'spinach/peppers': 'Spinach/Peppers', 'mayo/oil': 'Oil/Mayo', 'oil': 'Oil/Mayo' };
+                                const map = {};
+                                plan.forEach(d => Object.values(d.meals).forEach(m => m.ingredients.forEach(i => {
+                                        const low = i.name.toLowerCase();
+                                        let key = i.name;
+                                        Object.keys(synonyms).forEach(s => { if (low.includes(s) || s === low) key = synonyms[s]; });
+                                        if (!map[key]) map[key] = { name: key, unit: i.unit, amount: 0, estimatedCost: 0, category: 'Pantry' };
+                                        let amt = i.amount;
+                                        if (key === 'Eggs') {
+                                                map[key].unit = 'count';
+                                                if (i.unit && (i.unit.includes('g') || i.unit === 'gram')) amt = i.amount / 50;
+                                        }
+                                        map[key].amount += amt;
+                                        map[key].estimatedCost += ((m.cost || 0) / m.ingredients.length);
+                                        const n = key.toLowerCase();
+                                        if (['chicken', 'egg', 'tuna', 'protein'].some(x => n.includes(x))) map[key].category = 'Meat & Protein';
+                                        else if (['apple', 'mango', 'banana', 'spinach', 'vegetables', 'greens', 'cucumber', 'beans', 'broccoli', 'pepper'].some(x => n.includes(x))) map[key].category = 'Produce';
+                                        else if (['yogurt'].some(x => n.includes(x))) map[key].category = 'Dairy';
+                                }));
+                                return Object.values(map).map(it => { if (it.name === 'Eggs') it.amount = Math.ceil(it.amount); else it.amount = Math.round(it.amount * 10) / 10; return it; }).sort((a, b) => a.name.localeCompare(b.name));
+                        }
+                };
+
+                // ---------- STATE ----------
+                const defaultState = { view: 'onboarding', user: null, stats: null, plan: null, grocery: null, tracker: { steps: 0, water: 0, meds: [] }, facts: ['Consistency > Perfection.', 'Protein increases satiety.', 'Sleep aids weight loss.'], factIndex: 0, theme: 'dark' };
+                let appState = JSON.parse(localStorage.getItem('advancedPlannerState')) || defaultState;
+                if (appState.theme === 'light') document.body.classList.add('light-mode');
+                function save() { localStorage.setItem('advancedPlannerState', JSON.stringify(appState)); }
+                function setView(v) { appState.view = v; save(); render(); }
+                function swapMeal(dIdx, type) {
+                        const list = recipes.filter(r => r.type === type);
+                        const cur = appState.plan[dIdx].meals[type];
+                        const nxt = list[(list.findIndex(r => r.id === cur.id) + 1) % list.length];
+                        const ratio = cur.calories / nxt.calories;
+                        const newMeal = { ...nxt, ingredients: nxt.ingredients.map(i => ({ ...i, amount: Math.round(i.amount * ratio) }), calories: Math.round(nxt.calories * ratio), protein: Math.round(nxt.protein * ratio), carbs: Math.round(nxt.carbs * ratio), fat: Math.round(nxt.fat * ratio)});
+                        appState.plan[dIdx].meals[type] = newMeal;
+                        appState.grocery = logic.generateGrocery(appState.plan);
+                        save(); render();
+                }
+
+                // ---------- UI ----------
+                const root = document.getElementById('root');
+                function render() { root.innerHTML = ''; if (appState.view === 'onboarding') renderOnboarding(); else renderLayout(); }
+                function renderOnboarding() {
+                        root.innerHTML = `<div class="card" style="max-width:600px;margin:2rem auto;">
+    <h2 style="color:var(--primary)">Smart Planner</h2>
+    <p style="color:var(--text-secondary)">Enter your goals. We scale meals to fit you.</p>
+    <form id="onboardingForm">
+      <div class="grid grid-2">
+        <div class="form-group"><label>Age</label><input type="number" id="age" value="30"></div>
+        <div class="form-group"><label>Gender</label><select id="gender"><option value="male">Male</option><option value="female">Female</option></select></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Height (cm)</label><input type="number" id="height" value="175"></div>
+        <div class="form-group"><label>Current Weight (kg)</label><input type="number" id="weight" value="80"></div>
+      </div>
+      <div class="form-group"><label>Target Weight (kg)</label><input type="number" id="targetWeight" value="70"></div>
+      <div class="form-group"><label>Activity</label><select id="activity"><option value="sedentary">Sedentary</option><option value="light">Light</option><option value="moderate">Moderate</option><option value="active">Active</option></select></div>
+      <div class="card" style="background:rgba(255,255,255,0.05);margin-bottom:1.5rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><label style="color:var(--accent);margin:0;">Timeline to Goal</label><span id="min-month-tag" class="tag">Fastest: 3 Month(s)</span></div>
+        <input type="range" id="months" min="1" max="12" value="3" oninput="updateSlider(this)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;">
+          <h3 id="months-val" style="margin:0;">3 Months</h3>
+          <div id="slider-info" style="text-align:right;"></div>
+        </div>
+      </div>
+      <button type="submit" style="width:100%">Create Plan</button>
+    </form>
+  </div>`;
+                        document.getElementById('onboardingForm').onsubmit = e => { e.preventDefault(); try { const d = { age: +document.getElementById('age').value, gender: document.getElementById('gender').value, height: +document.getElementById('height').value, weight: +document.getElementById('weight').value, targetWeight: +document.getElementById('targetWeight').value, months: +document.getElementById('months').value, activity: document.getElementById('activity').value }; appState.user = d; const bmr = logic.calculateBMR(d.weight, d.height, d.age, d.gender); const tdee = logic.calculateTDEE(bmr, d.activity); const est = logic.getCalorieEstimate(tdee, d.weight, d.targetWeight, d.months); const res = logic.generateAndScalePlan(est.calories); appState.plan = res.plan; appState.stats = { ...res.stats, warning: est.warning }; appState.grocery = logic.generateGrocery(appState.plan); appState.view = 'dashboard'; save(); render(); } catch (err) { alert('Error: ' + err.message); console.error(err); } };
+                        updateSlider(document.getElementById('weight'));
+                }
+                function renderLayout() {
+                        const header = document.createElement('header');
+                        header.className = 'nav-bar';
+                        header.innerHTML = `<h1 style="margin:0;">My Planner</h1><div class="nav-buttons"><button class="${appState.view === 'dashboard' ? 'active' : 'outline'}" onclick="setView('dashboard')">Dashboard</button><button class="${appState.view === 'meals' ? 'active' : 'outline'}" onclick="setView('meals')">Meal Plan</button><button class="${appState.view === 'grocery' ? 'active' : 'outline'}" onclick="setView('grocery')">Grocery List</button></div><button id="theme-toggle" class="text-only">Toggle Theme</button>`;
+                        root.appendChild(header);
+                        if (appState.stats && appState.stats.warning) { const alert = document.createElement('div'); alert.style.padding = '1rem'; alert.style.background = 'rgba(239,68,68,0.2)'; alert.style.border = '1px solid var(--danger)'; alert.style.color = '#fca5a5'; alert.style.marginBottom = '1rem'; alert.style.borderRadius = '0.5rem'; alert.innerText = appState.stats.warning; root.appendChild(alert); }
+                        const main = document.createElement('main');
+                        if (appState.view === 'dashboard') renderDashboard(main);
+                        else if (appState.view === 'meals') renderMeals(main);
+                        else if (appState.view === 'grocery') renderGrocery(main);
+                        root.appendChild(main);
+                        document.getElementById('theme-toggle').onclick = () => { document.body.classList.toggle('light-mode'); appState.theme = document.body.classList.contains('light-mode') ? 'light' : 'dark'; save(); };
+                }
+                function renderDashboard(container) {
+                        container.innerHTML = `<div class="grid grid-auto">
+    <div class="card"><h3>Daily Average (From Plan)</h3><div class="stat-circle" style="text-align:center;padding:1rem;"><h1>${appState.stats.calories}</h1><p style="color:var(--text-secondary)">Kcal / Day</p></div><div class="macros-flex" style="justify-content:space-around;text-align:center;"><div><b>${appState.stats.protein}g</b><br><small>Protein</small></div><div><b>${appState.stats.carbs}g</b><br><small>Carbs</small></div><div><b>${appState.stats.fats}g</b><br><small>Fats</small></div></div></div>
+    <div class="card"><h3>Smart Facts</h3><p id="fact-text" style="font-style:italic;font-size:1.1rem;">${appState.facts[appState.factIndex]}</p></div>
+    <div class="card"><h3>Export / Import</h3><button id="export-btn" class="outline" style="margin-right:0.5rem;">Export</button><button id="import-btn" class="outline">Import</button><input type="file" id="import-file" accept=".json" style="display:none;"/></div>
+    <div class="card"><h3>Weight History (Demo)</h3><canvas id="weight-chart"></canvas></div>
+  </div>`;
+                        document.getElementById('export-btn').onclick = () => { const data = JSON.stringify({ plan: appState.plan, stats: appState.stats, grocery: appState.grocery }, null, 2); const blob = new Blob([data], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'plan.json'; a.click(); URL.revokeObjectURL(url); };
+                        document.getElementById('import-btn').onclick = () => document.getElementById('import-file').click();
+                        document.getElementById('import-file').onchange = e => { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = ev => { try { const obj = JSON.parse(ev.target.result); appState.plan = obj.plan || appState.plan; appState.stats = obj.stats || appState.stats; appState.grocery = obj.grocery || appState.grocery; save(); render(); } catch { alert('Invalid JSON'); } }; r.readAsText(file); };
+                        const ctx = document.getElementById('weight-chart').getContext('2d');
+                        new Chart(ctx, { type: 'line', data: { labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'], datasets: [{ label: 'Weight (kg)', data: [appState.user.weight, appState.user.weight - 0.5, appState.user.weight - 1, appState.user.weight - 1.5, appState.user.weight - 2, appState.user.weight - 2.5, appState.user.weight - 3], borderColor: 'var(--primary)', backgroundColor: 'rgba(45,212,191,0.2)', fill: true, tension: .3 }] }, options: { responsive: true, scales: { y: { beginAtZero: false } } });
+                }
+                function renderMeals(container) {
+                        container.innerHTML = `<div class="grid grid-auto">${appState.plan.map((day, dIdx) => `<div class="card"><h3>${day.day}</h3>${Object.entries(day.meals).map(([type, meal]) => `<div style="margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:1rem;"><div style="display:flex;justify-content:space-between;"><strong style="color:var(--accent);text-transform:capitalize;">${type}</strong><button class="text-only" onclick="swapMeal(${dIdx},'${type}')">Swap</button></div><div style="font-size:1.1rem;margin-bottom:0.25rem;">${meal.name}</div><div style="margin-bottom:0.5rem;">${meal.ingredients.map(i => `<span class="ingredient-pill">${i.amount} ${i.unit} ${i.name}</span>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--text-secondary);"><span>${meal.calories} kcal</span><span>P: ${meal.protein}g C: ${meal.carbs}g F: ${meal.fat}g</span></div></div>`).join('')}</div>`).join('')}</div>`;
+                }
+                function renderGrocery(container) {
+                        if (!appState.grocery) appState.grocery = logic.generateGrocery(appState.plan);
+                        const groups = {}; let total = 0; appState.grocery.forEach(i => { if (!groups[i.category]) groups[i.category] = []; groups[i.category].push(i); total += i.estimatedCost; });
+                        container.innerHTML = `<div class="card" style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;"><h3>Estimated Weekly Cost: <span style="color:var(--success)">$${total.toFixed(2)}</span></h3><small style="color:var(--text-secondary)">*Prices are approximate</small></div><div class="grid">${Object.entries(groups).map(([cat, items]) => `<div class="card"><h3 style="color:var(--primary)">${cat}</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.5rem;">${items.map(i => `<div style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" checked><label style="margin:0;cursor:pointer;">${i.name} <span style="color:var(--text-secondary)">(${i.amount} ${i.unit})</span></label></div>`).join('')}</div></div>`).join('')}</div>`;
+                }
+                function updateSlider(e) {
+                        const w = +document.getElementById('weight').value || 80;
+                        const h = +document.getElementById('height').value || 175;
+                        const a = +document.getElementById('age').value || 30;
+                        const g = document.getElementById('gender').value;
+                        const act = document.getElementById('activity').value;
+                        const tw = +document.getElementById('targetWeight').value || 70;
+                        const bmr = logic.calculateBMR(w, h, a, g);
+                        const tdee = logic.calculateTDEE(bmr, act);
+                        const slider = document.getElementById('months');
+                        if (slider) {
+                                const minMonths = logic.calculateMinMonths(tdee, w, tw);
+                                if (+slider.min !== minMonths) { slider.min = minMonths; slider.max = minMonths + 12; if (+slider.value < minMonths) slider.value = minMonths; }
+                                document.getElementById('min-month-tag').innerText = `Fastest: ${minMonths} Month(s)`;
+                        }
+                        const months = slider ? slider.value : 1;
+                        document.getElementById('months-val').innerText = months + ' Months';
+                        const res = logic.getCalorieEstimate(tdee, w, tw, months);
+                        const info = document.getElementById('slider-info');
+                        if (info) { info.innerHTML = `<span style="font-size:1.2rem;color:${res.warning ? 'var(--warning)' : 'var(--primary)'}">${res.calories} kcal/day</span>`; if (res.warning) info.innerHTML += `<br><small style="color:var(--text-secondary)">${res.warning}</small>`; }
+                }
+                setInterval(() => { if (appState.view !== 'onboarding') { appState.factIndex = (appState.factIndex + 1) % appState.facts.length; const el = document.getElementById('fact-text'); if (el) el.innerText = appState.facts[appState.factIndex]; save(); } }, 30000);
+                render();
+        </script>
+</body>
+
+</html>
